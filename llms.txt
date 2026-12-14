@@ -8,5 +8,6 @@
 - [SpecDrift Companion SKILL.md](https://vectoropsdev-boop.github.io/specdrift-skill/SKILL.md): Procedural workflow playbook for Claude Code, Cursor, VS Code, and Antigravity IDE agents.
 - [AgentRFQ Live Demo & A2A Manifest](https://vectoropsdev-boop.github.io/agentrfq/): Multi-vendor B2B RFQ evaluation and cryptographic SLA verification.
 - [A2A Agent Card](https://vectoropsdev-boop.github.io/.well-known/agent.json): Machine-readable Agent-to-Agent discovery manifest.
-- [Apify Store B2B Actors](https://apify.com/vector_dev): Zero-proxy Pay-Per-Event B2B AI-Readiness Enricher, SaaS Pricing & Changelog Monitor, Multi-ATS Hiring Intent Extractor, and OpenAPI/MCP Security Auditor.
+- [Apify Store 5-Actor B2B Suite](https://apify.com/vector_dev): Zero-proxy Pay-Per-Event B2B AI-Readiness Enricher, SaaS Pricing & Changelog Monitor, Multi-ATS Hiring Intent Extractor, OpenAPI/MCP Security Auditor, and SEC EDGAR Financials & 8-K Buying Signals Extractor.
+- [DispatchRelay Twilio Voice AI](https://github.com/vectoropsdev-boop/dispatchrelay-twilio-voice-ai): Open-source MIT FastAPI + Twilio ConversationRelay emergency voice triage & crew dispatch engine.
 - [Privacy Policy](https://vectoropsdev-boop.github.io/privacy.html): Zero-egress data handling and privacy guarantees.
