@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Async Project Brief — VectorOps Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">VO</span>
+        <span data-brand>VectorOps Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#demos">Live Demos</a>
+        <a href="index.html#packages">Packages</a>
+        <a class="btn btn-secondary btn-sm" href="index.html">← Back to Studio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 48px 24px 72px;">
+    <span class="tag">100% ASYNC • RESPONSE WITHIN 24 HOURS</span>
+    <h1 style="font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin-top: 12px;">Generate Your Fixed-Price Project Brief</h1>
+    <p class="lead" style="margin-bottom: 28px;">
+      Fill in the 6 fields below. We generate a structured engineering brief you can send via 1-click email (or paste into Fiverr/Contra) to receive a fixed-price Statement of Work within 24 hours—no calls required.
+    </p>
+
+    <div class="grid-2" style="align-items: start;">
+      <form id="briefForm" class="card">
+        <div class="field">
+          <label for="clientName">Your Name &amp; Company</label>
+          <input id="clientName" type="text" placeholder="e.g., Alex Rivera — Horizon Logistics" required />
+        </div>
+        <div class="field">
+          <label for="clientEmail">Your Reply Email</label>
+          <input id="clientEmail" type="email" placeholder="alex@company.com" required />
+        </div>
+        <div class="field">
+          <label for="pkg">Target Package</label>
+          <select id="pkg">
+            <option value="Trust Starter — Paid Prototype / Focused Automation ($250 / 48h)">Trust Starter ($250 • 48h)</option>
+            <option value="Conversion Engine or Ops Autopilot ($850 / 5 days)" selected>Conversion Engine / Ops Autopilot ($850 • 5 days)</option>
+            <option value="Custom Internal Tool / Dashboard MVP ($1,800 / 7–10 days)">Custom Internal Tool / Dashboard MVP ($1,800 • 7–10 days)</option>
+            <option value="Custom Scope / Ongoing Retainer">Custom Scope / Retainer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tools">Current Stack / Tools Involved</label>
+          <input id="tools" type="text" placeholder="e.g., HubSpot, Google Sheets, Slack, Gmail, Stripe, Shopify, PostgreSQL" />
+        </div>
+        <div class="field">
+          <label for="problem">What manual task or conversion bottleneck do you want eliminated?</label>
+          <textarea id="problem" rows="4" placeholder="Describe the inputs, desired outputs, and roughly how many hours/week or leads it affects..." required></textarea>
+        </div>
+        <div class="field">
+          <label for="deadline">Ideal Target Timeline &amp; Preferred Payment Rail</label>
+          <select id="deadline">
+            <option value="ASAP (this week) • Payoneer ACH/Card">ASAP (this week) • Payoneer ACH / Card</option>
+            <option value="Within 2 weeks • Direct SWIFT Wire">Within 2 weeks • Direct SWIFT Wire</option>
+            <option value="Within 2 weeks • Fiverr / Contra Escrow">Within 2 weeks • Fiverr / Contra Escrow</option>
+            <option value="Flexible (this month) • Open to recommendation">Flexible (this month)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px;">
+          <button type="submit" class="btn btn-primary">Generate Structured Brief</button>
+          <button type="button" id="copyBtn" class="btn btn-secondary">Copy Brief</button>
+          <a id="mailtoBtn" class="btn btn-success" href="#">Send via Email →</a>
+        </div>
+      </form>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3>Live Brief Preview</h3>
+          <span id="statusBadge" class="tag">READY</span>
+        </div>
+        <pre id="briefPreview" class="code-box">Fill out the form on the left to generate your copy-pasteable engineering brief...</pre>
+        <p style="font-size: 0.86rem; color: var(--muted);">
+          What happens next: we review your brief asynchronously and reply within 24 hours with a 1-page fixed-price Statement of Work, exact milestones, and zero obligation.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const pkgSelect = document.getElementById("pkg");
+    if (params.get("pkg") === "starter") pkgSelect.selectedIndex = 0;
+    if (params.get("pkg") === "core") pkgSelect.selectedIndex = 1;
+    if (params.get("pkg") === "mvp") pkgSelect.selectedIndex = 2;
+
+    function buildBrief() {
+      const name = document.getElementById("clientName").value.trim() || "[Your Name / Company]";
+      const email = document.getElementById("clientEmail").value.trim() || "[Your Email]";
+      const pkg = pkgSelect.value;
+      const tools = document.getElementById("tools").value.trim() || "Not specified";
+      const problem = document.getElementById("problem").value.trim() || "[Describe bottleneck & desired output]";
+      const deadline = document.getElementById("deadline").value;
+
+      const text = [
+        "=== ASYNC ENGINEERING PROJECT BRIEF ===",
+        `Client: ${name}`,
+        `Reply Email: ${email}`,
+        `Package: ${pkg}`,
+        `Current Stack/Tools: ${tools}`,
+        `Timeline & Payment Preference: ${deadline}`,
+        "",
+        "Problem & Desired Outcome:",
+        problem,
+        "",
+        "Requested Next Step: Please reply with a 1-page fixed-price SOW & delivery schedule."
+      ].join("\n");
+
+      document.getElementById("briefPreview").textContent = text;
+      const targetEmail = (window.STUDIO_CONFIG && window.STUDIO_CONFIG.contactEmail) || "hello@example.com";
+      const subject = encodeURIComponent(`Async Project Brief — ${name}`);
+      const body = encodeURIComponent(text);
+      document.getElementById("mailtoBtn").href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+      return text;
+    }
+
+    document.getElementById("briefForm").addEventListener("input", buildBrief);
+    document.getElementById("briefForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      buildBrief();
+      document.getElementById("statusBadge").textContent = "GENERATED ✓";
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = buildBrief();
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("statusBadge").textContent = "COPIED ✓";
+      } catch {
+        document.getElementById("statusBadge").textContent = "SELECT & COPY";
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", buildBrief);
+  </script>
+</body>
+</html>
