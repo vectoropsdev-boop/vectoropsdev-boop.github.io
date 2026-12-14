@@ -1,0 +1,12 @@
+# VectorOps Studio
+
+> Deterministic B2B automation, Model Context Protocol (MCP) infrastructure, zero-proxy Apify Store data actors, and senior-engineer software kits by Movses Ghazaryan.
+
+## Core Products & Open-Source Repositories
+- [VectorOps Studio Home](https://vectoropsdev-boop.github.io/): Interactive browser demos, fixed-price async engineering, and software kits.
+- [SpecDrift Atlassian Forge MCP Server](https://github.com/vectoropsdev-boop/specdrift-forge): Open-source Jira blast-radius, Confluence REST API v2 RFC drift, and 5-tool Forge MCP server.
+- [SpecDrift Companion SKILL.md](https://vectoropsdev-boop.github.io/specdrift-skill/SKILL.md): Procedural workflow playbook for Claude Code, Cursor, VS Code, and Antigravity IDE agents.
+- [AgentRFQ Live Demo & A2A Manifest](https://vectoropsdev-boop.github.io/agentrfq/): Multi-vendor B2B RFQ evaluation and cryptographic SLA verification.
+- [A2A Agent Card](https://vectoropsdev-boop.github.io/.well-known/agent.json): Machine-readable Agent-to-Agent discovery manifest.
+- [Apify Store B2B Actors](https://apify.com/vector_dev): Zero-proxy Pay-Per-Event B2B AI-Readiness Enricher, SaaS Pricing & Changelog Monitor, Multi-ATS Hiring Intent Extractor, and OpenAPI/MCP Security Auditor.
+- [Privacy Policy](https://vectoropsdev-boop.github.io/privacy.html): Zero-egress data handling and privacy guarantees.
