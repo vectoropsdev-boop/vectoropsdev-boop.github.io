@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 02: Ops Autopilot Pipeline Simulator — VectorOps Studio</title>
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../config.js" defer></script>
+  <style>
+    .badge-hot { background: rgba(34,197,94,0.16); color: #86efac; padding: 2px 8px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; }
+    .badge-warm { background: rgba(245,158,11,0.16); color: #fcd34d; padding: 2px 8px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; }
+    .badge-cold { background: rgba(148,163,184,0.16); color: #cbd5e1; padding: 2px 8px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 12px; }
+    .stat-chip { background: #0b1017; border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; }
+    .stat-chip strong { font-family: var(--font-mono); color: var(--accent); margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">VO</span><span data-brand>VectorOps Studio</span></a>
+      <nav class="nav-links">
+        <a href="roi-calculator.html">Demo 01: ROI Calc</a>
+        <a href="client-portal.html">Demo 03: Dashboard MVP</a>
+        <a class="btn btn-primary btn-sm" href="../intake.html?pkg=core">Automate My Ops →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 40px 24px 68px;">
+    <span class="tag">LIVE DEMO 02 • OPS AUTOPILOT</span>
+    <h1 style="font-size: clamp(1.7rem, 3.5vw, 2.5rem); margin-top: 10px;">Automated Lead Deduplication, Scoring &amp; CRM Routing</h1>
+    <p class="lead" style="margin-bottom: 24px;">
+      Browser replica of our Python &amp; n8n RevOps automation engine (see <code>deliverables/ops_autopilot/pipeline.py</code>). Paste raw messy CSV rows below—click <strong>Run Pipeline</strong> to clean, deduplicate, validate corporate domains, score ICP fit, and export clean CSV or Slack/HubSpot JSON.
+    </p>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h3>1. Raw Uncleaned Lead / CRM CSV Input</h3>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="runBtn" class="btn btn-primary btn-sm" type="button">▶ Run Automation Pipeline</button>
+          <button id="csvBtn" class="btn btn-success btn-sm" type="button">Download Clean CSV</button>
+          <button id="jsonBtn" class="btn btn-secondary btn-sm" type="button">Download Webhook JSON</button>
+        </div>
+      </div>
+      <textarea id="rawCsv" rows="8" style="font-family: var(--font-mono); font-size: 0.82rem;">name,email,company,title,employees,budget_usd
+  Sarah Chen ,SARAH.CHEN@northstarhealth.io,Northstar Health,VP of Operations,180,4500
+Sarah Chen,sarah.chen@northstarhealth.io,Northstar Health,VP of Operations,180,4500
+Mike Brooks,mike99@gmail.com,Brooks Solo,Freelancer,1,200
+Elena Rostova,elena@kestrel-logistics.eu,Kestrel Logistics,Head of Supply Chain,320,6000
+Bad Record,not-an-email,Broken Corp,Manager,40,1000
+David Park,dpark@vertexsaas.com,Vertex SaaS,Founder & CEO,45,3000
+Marcus Vance,mvance@apexlegal.co.uk,Apex Legal LLP,Managing Partner,95,2500
+Elena Rostova,ELENA@KESTREL-LOGISTICS.EU,Kestrel Logistics,Head of Supply Chain,320,6000</textarea>
+      <div class="stats-bar" id="statsBar"></div>
+    </div>
+
+    <div class="grid-2" style="align-items: start;">
+      <div class="card" style="overflow-x: auto;">
+        <h3>2. Cleaned &amp; ICP-Scored Records</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Contact</th>
+              <th>Company / Domain</th>
+              <th>Score</th>
+              <th>Route</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>3. Live CRM + Slack Webhook Dispatch</h3>
+        <pre id="webhookOut" class="code-box" style="max-height: 390px; overflow-y: auto;"></pre>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const FREE_DOMAINS = new Set(["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "mail.ru"]);
+    const EXEC_KEYWORDS = ["vp", "head", "founder", "ceo", "cto", "coo", "partner", "director", "chief"];
+    let lastCleaned = [];
+    let lastWebhook = {};
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      return lines.slice(1).map((line) => {
+        const cols = line.split(",").map((c) => c.trim());
+        const obj = {};
+        headers.forEach((h, i) => (obj[h] = cols[i] || ""));
+        return obj;
+      });
+    }
+
+    function runPipeline() {
+      const rows = parseCsv(document.getElementById("rawCsv").value);
+      const seen = new Set();
+      let dupes = 0;
+      let invalid = 0;
+      const cleaned = [];
+
+      for (const r of rows) {
+        const email = (r.email || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          invalid++;
+          continue;
+        }
+        if (seen.has(email)) {
+          dupes++;
+          continue;
+        }
+        seen.add(email);
+
+        const domain = email.split("@")[1];
+        const isCorporate = !FREE_DOMAINS.has(domain);
+        const employees = parseInt(r.employees, 10) || 0;
+        const budget = parseInt(r.budget_usd, 10) || 0;
+        const titleLower = (r.title || "").toLowerCase();
+        const isDecisionMaker = EXEC_KEYWORDS.some((k) => titleLower.includes(k));
+
+        let score = 15;
+        if (isCorporate) score += 25;
+        if (isDecisionMaker) score += 25;
+        if (employees >= 25) score += 15;
+        if (employees >= 100) score += 10;
+        if (budget >= 2000) score += 10;
+        score = Math.min(100, score);
+
+        const tier = score >= 75 ? "HOT" : score >= 45 ? "WARM" : "NURTURE";
+        const route = tier === "HOT" ? "#sales-priority + HubSpot" : tier === "WARM" ? "HubSpot Sequence" : "Monthly Digest";
+
+        cleaned.push({
+          name: (r.name || "").replace(/\s+/g, " ").trim(),
+          email,
+          domain,
+          company: (r.company || domain).trim(),
+          title: (r.title || "").trim(),
+          employees,
+          budget_usd: budget,
+          corporate_domain: isCorporate,
+          icp_score: score,
+          tier,
+          route
+        });
+      }
+
+      cleaned.sort((a, b) => b.icp_score - a.icp_score);
+      lastCleaned = cleaned;
+
+      const hotCount = cleaned.filter((c) => c.tier === "HOT").length;
+      document.getElementById("statsBar").innerHTML = `
+        <div class="stat-chip">Raw Rows<strong>${rows.length}</strong></div>
+        <div class="stat-chip">Duplicates Removed<strong>${dupes}</strong></div>
+        <div class="stat-chip">Invalid Dropped<strong>${invalid}</strong></div>
+        <div class="stat-chip">Clean Leads<strong>${cleaned.length}</strong></div>
+        <div class="stat-chip">Priority HOT<strong style="color: var(--accent-2);">${hotCount}</strong></div>
+      `;
+
+      document.getElementById("resultBody").innerHTML = cleaned.map((c) => {
+        const cls = c.tier === "HOT" ? "badge-hot" : c.tier === "WARM" ? "badge-warm" : "badge-cold";
+        return `
+          <tr>
+            <td><strong>${c.name}</strong><br /><span style="color: var(--muted); font-size: 0.78rem;">${c.email}</span></td>
+            <td>${c.company}<br /><span style="color: var(--muted); font-size: 0.78rem;">${c.title} (${c.employees} staff)</span></td>
+            <td><span class="${cls}">${c.icp_score} • ${c.tier}</span></td>
+            <td style="font-size: 0.8rem; color: #cbd5e1;">${c.route}</td>
+          </tr>`;
+      }).join("");
+
+      lastWebhook = {
+        pipeline: "vectorops_revops_v1",
+        executed_at: new Date().toISOString(),
+        summary: { raw: rows.length, duplicates_removed: dupes, invalid_dropped: invalid, clean_total: cleaned.length, hot_leads: hotCount },
+        priority_alerts: cleaned.filter((c) => c.tier === "HOT").map((c) => ({
+          slack_channel: "#sales-priority",
+          text: `🔥 HOT B2B Lead (${c.icp_score}/100): ${c.name}, ${c.title} @ ${c.company} — Est. Budget $${c.budget_usd}`,
+          crm_upsert: { email: c.email, domain: c.domain, lifecycle: "sql" }
+        }))
+      };
+      document.getElementById("webhookOut").textContent = JSON.stringify(lastWebhook, null, 2);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("runBtn").addEventListener("click", runPipeline);
+    document.getElementById("csvBtn").addEventListener("click", () => {
+      if (!lastCleaned.length) return;
+      const keys = Object.keys(lastCleaned[0]);
+      const lines = [keys.join(","), ...lastCleaned.map((row) => keys.map((k) => JSON.stringify(row[k] ?? "")).join(","))];
+      downloadFile("cleaned_scored_leads.csv", lines.join("\n"), "text/csv");
+    });
+    document.getElementById("jsonBtn").addEventListener("click", () => {
+      downloadFile("crm_webhook_payload.json", JSON.stringify(lastWebhook, null, 2), "application/json");
+    });
+
+    runPipeline();
+  </script>
+</body>
+</html>

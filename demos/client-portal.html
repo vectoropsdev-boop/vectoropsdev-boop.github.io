@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 03: Executive Operations Dashboard MVP — VectorOps Studio</title>
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../config.js" defer></script>
+  <style>
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-card span { color: var(--muted); font-size: 0.8rem; display: block; }
+    .kpi-card strong { font-family: var(--font-mono); font-size: 1.5rem; margin-top: 4px; display: block; }
+    .bar-row { display: grid; grid-template-columns: 120px 1fr 90px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.85rem; }
+    .bar-track { background: #0b1017; border: 1px solid var(--border); height: 14px; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; transition: width 0.25s ease; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
+    .controls select, .controls input[type="text"] { width: auto; min-width: 170px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">VO</span><span data-brand>VectorOps Studio</span></a>
+      <nav class="nav-links">
+        <a href="roi-calculator.html">Demo 01: ROI Calc</a>
+        <a href="ops-autopilot.html">Demo 02: Ops Autopilot</a>
+        <a class="btn btn-primary btn-sm" href="../intake.html?pkg=mvp">Build My Internal Tool →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 40px 24px 68px;">
+    <span class="tag">LIVE DEMO 03 • INTERNAL TOOL / DASHBOARD MVP</span>
+    <h1 style="font-size: clamp(1.7rem, 3.5vw, 2.5rem); margin-top: 10px;">Executive Operations &amp; Revenue Portal</h1>
+    <p class="lead" style="margin-bottom: 24px;">
+      Replace fragile spreadsheets with a sub-second internal dashboard. Filter live deals, upload your own CSV file (headers: <code>account,region,stage,value_usd,owner</code>) directly in the browser, and export instant Markdown executive digests.
+    </p>
+
+    <div class="controls">
+      <select id="regionFilter"><option value="ALL">All Regions</option></select>
+      <select id="stageFilter">
+        <option value="ALL">All Stages</option>
+        <option value="Won">Won</option>
+        <option value="Proposal">Proposal</option>
+        <option value="Discovery">Discovery</option>
+        <option value="Lost">Lost</option>
+      </select>
+      <input id="searchBox" type="text" placeholder="Filter account or owner..." />
+      <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+        Upload CSV
+        <input id="csvUpload" type="file" accept=".csv,text/csv" style="display: none;" />
+      </label>
+      <button id="exportMdBtn" class="btn btn-success btn-sm" type="button">Export Executive Report (.md)</button>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card"><span>Closed-Won Revenue</span><strong id="kpiWon" style="color: var(--accent-2);">$0</strong></div>
+      <div class="kpi-card"><span>Active Pipeline</span><strong id="kpiPipe" style="color: var(--accent);">$0</strong></div>
+      <div class="kpi-card"><span>Win Rate (Closed)</span><strong id="kpiWinRate">0%</strong></div>
+      <div class="kpi-card"><span>Average Deal Size</span><strong id="kpiAvg">$0</strong></div>
+    </div>
+
+    <div class="grid-2" style="align-items: start; margin-bottom: 20px;">
+      <div class="card">
+        <h3>Revenue &amp; Pipeline by Region</h3>
+        <div id="regionChart"></div>
+      </div>
+      <div class="card">
+        <h3>Pipeline Breakdown by Stage</h3>
+        <div id="stageChart"></div>
+      </div>
+    </div>
+
+    <div class="card" style="overflow-x: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Live Operations Ledger</h3>
+        <span id="rowCount" class="tag">0 RECORDS</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Account</th><th>Region</th><th>Stage</th><th>Owner</th><th>Value (USD)</th></tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    let dataset = [
+      { account: "Northstar Health", region: "North America", stage: "Won", value_usd: 14500, owner: "A. Grant" },
+      { account: "Kestrel Logistics EU", region: "Europe", stage: "Won", value_usd: 18200, owner: "M. Weber" },
+      { account: "Atlas Dental Group", region: "North America", stage: "Proposal", value_usd: 9500, owner: "A. Grant" },
+      { account: "Sirocco Freight", region: "MENA", stage: "Won", value_usd: 12000, owner: "L. Hakobyan" },
+      { account: "Vertex SaaS", region: "North America", stage: "Discovery", value_usd: 7800, owner: "A. Grant" },
+      { account: "Helvetia FinOps", region: "Europe", stage: "Proposal", value_usd: 22000, owner: "M. Weber" },
+      { account: "Caspian Trade Co", region: "MENA", stage: "Discovery", value_usd: 6400, owner: "L. Hakobyan" },
+      { account: "Meridian Legal UK", region: "Europe", stage: "Won", value_usd: 11200, owner: "M. Weber" },
+      { account: "Cedar Retail Group", region: "North America", stage: "Lost", value_usd: 8000, owner: "A. Grant" },
+      { account: "Boreal Cloud", region: "Europe", stage: "Lost", value_usd: 5500, owner: "M. Weber" }
+    ];
+
+    const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    function populateRegions() {
+      const sel = document.getElementById("regionFilter");
+      const current = sel.value;
+      const regions = [...new Set(dataset.map((d) => d.region))].sort();
+      sel.innerHTML = `<option value="ALL">All Regions</option>` + regions.map((r) => `<option value="${r}">${r}</option>`).join("");
+      if (regions.includes(current)) sel.value = current;
+    }
+
+    function getFiltered() {
+      const reg = document.getElementById("regionFilter").value;
+      const stg = document.getElementById("stageFilter").value;
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      return dataset.filter((d) =>
+        (reg === "ALL" || d.region === reg) &&
+        (stg === "ALL" || d.stage === stg) &&
+        (!q || d.account.toLowerCase().includes(q) || d.owner.toLowerCase().includes(q))
+      );
+    }
+
+    function renderBars(containerId, groups) {
+      const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+      const maxVal = Math.max(1, ...entries.map((e) => e[1]));
+      document.getElementById(containerId).innerHTML = entries.map(([label, val]) => `
+        <div class="bar-row">
+          <span>${label}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(val / maxVal) * 100}%"></div></div>
+          <strong style="font-family: var(--font-mono); text-align:right;">${fmt(val)}</strong>
+        </div>`).join("") || `<p style="color:var(--muted);">No matching records.</p>`;
+    }
+
+    function render() {
+      const rows = getFiltered();
+      const won = rows.filter((r) => r.stage === "Won");
+      const lost = rows.filter((r) => r.stage === "Lost");
+      const active = rows.filter((r) => r.stage !== "Won" && r.stage !== "Lost");
+
+      const wonSum = won.reduce((s, r) => s + r.value_usd, 0);
+      const pipeSum = active.reduce((s, r) => s + r.value_usd, 0);
+      const closedCount = won.length + lost.length;
+      const winRate = closedCount ? Math.round((won.length / closedCount) * 100) : 0;
+      const avgDeal = rows.length ? rows.reduce((s, r) => s + r.value_usd, 0) / rows.length : 0;
+
+      document.getElementById("kpiWon").textContent = fmt(wonSum);
+      document.getElementById("kpiPipe").textContent = fmt(pipeSum);
+      document.getElementById("kpiWinRate").textContent = `${winRate}%`;
+      document.getElementById("kpiAvg").textContent = fmt(avgDeal);
+      document.getElementById("rowCount").textContent = `${rows.length} RECORDS`;
+
+      const byRegion = {};
+      const byStage = {};
+      rows.forEach((r) => {
+        byRegion[r.region] = (byRegion[r.region] || 0) + r.value_usd;
+        byStage[r.stage] = (byStage[r.stage] || 0) + r.value_usd;
+      });
+      renderBars("regionChart", byRegion);
+      renderBars("stageChart", byStage);
+
+      document.getElementById("ledgerBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${r.account}</strong></td>
+          <td>${r.region}</td>
+          <td><span class="tag">${r.stage}</span></td>
+          <td>${r.owner}</td>
+          <td style="font-family: var(--font-mono);">${fmt(r.value_usd)}</td>
+        </tr>`).join("");
+    }
+
+    ["regionFilter", "stageFilter", "searchBox"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", render)
+    );
+
+    document.getElementById("csvUpload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result).trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+        const parsed = lines.slice(1).map((line) => {
+          const cols = line.split(",").map((c) => c.trim());
+          const obj = {};
+          headers.forEach((h, i) => (obj[h] = cols[i] || ""));
+          return {
+            account: obj.account || "Unnamed",
+            region: obj.region || "Global",
+            stage: obj.stage || "Discovery",
+            value_usd: Number(obj.value_usd) || 0,
+            owner: obj.owner || "Unassigned"
+          };
+        });
+        if (parsed.length) {
+          dataset = parsed;
+          populateRegions();
+          render();
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("exportMdBtn").addEventListener("click", () => {
+      const rows = getFiltered();
+      const wonSum = rows.filter((r) => r.stage === "Won").reduce((s, r) => s + r.value_usd, 0);
+      const pipeSum = rows.filter((r) => r.stage !== "Won" && r.stage !== "Lost").reduce((s, r) => s + r.value_usd, 0);
+      const md = [
+        `# Executive Operations Report (${new Date().toISOString().slice(0, 10)})`,
+        ``,
+        `- **Filtered Deals:** ${rows.length}`,
+        `- **Closed-Won Revenue:** ${fmt(wonSum)}`,
+        `- **Active Pipeline:** ${fmt(pipeSum)}`,
+        ``,
+        `| Account | Region | Stage | Owner | Value |`,
+        `| :--- | :--- | :--- | :--- | ---: |`,
+        ...rows.map((r) => `| ${r.account} | ${r.region} | ${r.stage} | ${r.owner} | ${fmt(r.value_usd)} |`)
+      ].join("\n");
+      const blob = new Blob([md], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "executive_ops_report.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    populateRegions();
+    render();
+  </script>
+</body>
+</html>

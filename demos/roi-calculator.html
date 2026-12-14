@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 01: B2B Instant Quote &amp; ROI Calculator — VectorOps Studio</title>
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../config.js" defer></script>
+  <style>
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .kpi { background: #0b1017; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .kpi strong { font-family: var(--font-mono); font-size: 1.45rem; color: var(--accent-2); }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.86rem; }
+    .slider-val { font-family: var(--font-mono); color: var(--accent); font-weight: 700; }
+    @media print {
+      .nav, .no-print { display: none !important; }
+      body { background: #fff; color: #111; }
+      .card, .kpi, .code-box { background: #fff; color: #111; border: 1px solid #ccc; }
+      .kpi strong { color: #0f766e; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">VO</span><span data-brand>VectorOps Studio</span></a>
+      <nav class="nav-links">
+        <a href="ops-autopilot.html">Demo 02: Ops Autopilot</a>
+        <a href="client-portal.html">Demo 03: Dashboard MVP</a>
+        <a class="btn btn-primary btn-sm" href="../intake.html?pkg=core">Order This For Your Site →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 40px 24px 68px;">
+    <span class="tag">LIVE DEMO 01 • CONVERSION ENGINE</span>
+    <h1 style="font-size: clamp(1.7rem, 3.5vw, 2.5rem); margin-top: 10px;">B2B Instant Quote &amp; Automation ROI Calculator</h1>
+    <p class="lead" style="margin-bottom: 28px;">
+      Example of an interactive self-qualifying calculator we embed on B2B websites to double inbound lead conversion. Adjust any slider to see real-time ROI, instant pricing, CRM payload, and printable quote output.
+    </p>
+
+    <div class="grid-2" style="align-items: start;">
+      <section class="card">
+        <h3>1. Configure Prospect Operations</h3>
+
+        <div class="field">
+          <div class="slider-head"><label for="company">Company Name (for Printable Proposal)</label></div>
+          <input id="company" type="text" value="Acme Freight &amp; Logistics" />
+        </div>
+
+        <div class="field">
+          <div class="slider-head"><label for="teamSize">Ops / Sales Staff Doing Manual Work</label><span class="slider-val" id="teamSizeVal">4 people</span></div>
+          <input id="teamSize" type="range" min="1" max="25" value="4" />
+        </div>
+
+        <div class="field">
+          <div class="slider-head"><label for="hoursPerWeek">Manual Hours / Person / Week</label><span class="slider-val" id="hoursVal">6 hrs</span></div>
+          <input id="hoursPerWeek" type="range" min="1" max="25" value="6" />
+        </div>
+
+        <div class="field">
+          <div class="slider-head"><label for="hourlyCost">Loaded Hourly Cost (USD)</label><span class="slider-val" id="costVal">$45/hr</span></div>
+          <input id="hourlyCost" type="range" min="15" max="150" step="5" value="45" />
+        </div>
+
+        <div class="field">
+          <div class="slider-head"><label for="automationPct">Estimated Process Automated</label><span class="slider-val" id="autoVal">75%</span></div>
+          <input id="automationPct" type="range" min="30" max="95" step="5" value="75" />
+        </div>
+
+        <div class="field">
+          <label for="complexity">Integration Complexity Tier</label>
+          <select id="complexity">
+            <option value="450">Starter — 1 Workflow / Webhook ($450)</option>
+            <option value="1500" selected>Standard — Multi-Step Pipeline + Alerts ($1,500)</option>
+            <option value="2500">Full MVP — Custom Portal + DB + Reports ($2,500)</option>
+          </select>
+        </div>
+
+        <div class="no-print" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px;">
+          <button id="printBtn" class="btn btn-primary" type="button">Print / Save PDF Proposal</button>
+          <button id="copyJsonBtn" class="btn btn-secondary" type="button">Copy CRM Webhook JSON</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>2. Live ROI &amp; Instant Fixed Quote</h3>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>Monthly Cost Saved</small>
+            <strong id="monthlySavings">$0</strong>
+          </div>
+          <div class="kpi">
+            <small>Annualized Savings</small>
+            <strong id="annualSavings">$0</strong>
+          </div>
+          <div class="kpi">
+            <small>Hours Freed / Year</small>
+            <strong id="hoursFreed" style="color: var(--accent);">0h</strong>
+          </div>
+          <div class="kpi">
+            <small>Payback Period</small>
+            <strong id="paybackDays" style="color: var(--warn);">0 days</strong>
+          </div>
+        </div>
+
+        <div style="background: #0b1017; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 0.9rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--muted);">Prepared For:</span>
+            <strong id="outCompany">Acme Freight &amp; Logistics</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--muted);">Fixed Build Price:</span>
+            <strong id="outPrice" style="font-family: var(--font-mono);">$1,500</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--muted);">Year-1 Net ROI Multiple:</span>
+            <strong id="outMultiple" style="font-family: var(--font-mono); color: var(--accent-2);">0x</strong>
+          </div>
+        </div>
+
+        <div>
+          <label style="display: block; margin-bottom: 6px;">Live CRM / Slack Lead Qualification Payload</label>
+          <pre id="webhookPreview" class="code-box"></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const els = {
+      company: document.getElementById("company"),
+      teamSize: document.getElementById("teamSize"),
+      hoursPerWeek: document.getElementById("hoursPerWeek"),
+      hourlyCost: document.getElementById("hourlyCost"),
+      automationPct: document.getElementById("automationPct"),
+      complexity: document.getElementById("complexity"),
+    };
+
+    const fmtUSD = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    function recalc() {
+      const company = els.company.value.trim() || "Prospect Co.";
+      const team = Number(els.teamSize.value);
+      const hrs = Number(els.hoursPerWeek.value);
+      const rate = Number(els.hourlyCost.value);
+      const pct = Number(els.automationPct.value) / 100;
+      const buildPrice = Number(els.complexity.value);
+
+      document.getElementById("teamSizeVal").textContent = `${team} ${team === 1 ? "person" : "people"}`;
+      document.getElementById("hoursVal").textContent = `${hrs} hrs`;
+      document.getElementById("costVal").textContent = `$${rate}/hr`;
+      document.getElementById("autoVal").textContent = `${Math.round(pct * 100)}%`;
+
+      const weeklyHoursFreed = team * hrs * pct;
+      const annualHoursFreed = weeklyHoursFreed * 50;
+      const annualSavings = annualHoursFreed * rate;
+      const monthlySavings = annualSavings / 12;
+      const paybackDays = monthlySavings > 0 ? Math.max(1, Math.round((buildPrice / monthlySavings) * 30)) : 0;
+      const roiMultiple = buildPrice > 0 ? ((annualSavings - buildPrice) / buildPrice).toFixed(1) : "0.0";
+      const leadTier = annualSavings >= 30000 ? "HOT_ENTERPRISE" : annualSavings >= 12000 ? "QUALIFIED_B2B" : "STARTER";
+
+      document.getElementById("monthlySavings").textContent = fmtUSD(monthlySavings);
+      document.getElementById("annualSavings").textContent = fmtUSD(annualSavings);
+      document.getElementById("hoursFreed").textContent = `${Math.round(annualHoursFreed).toLocaleString("en-US")}h`;
+      document.getElementById("paybackDays").textContent = `${paybackDays} days`;
+      document.getElementById("outCompany").textContent = company;
+      document.getElementById("outPrice").textContent = fmtUSD(buildPrice);
+      document.getElementById("outMultiple").textContent = `${roiMultiple}x`;
+
+      const payload = {
+        event: "roi_calculator_qualified_lead",
+        timestamp: new Date().toISOString(),
+        company,
+        lead_tier: leadTier,
+        recommended_package_usd: buildPrice,
+        metrics: {
+          staff_count: team,
+          manual_hours_per_week_total: team * hrs,
+          annual_hours_saved: Math.round(annualHoursFreed),
+          estimated_annual_savings_usd: Math.round(annualSavings),
+          payback_days: paybackDays
+        },
+        next_action: "Auto-route to CRM + send fixed-price SOW email"
+      };
+      document.getElementById("webhookPreview").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    Object.values(els).forEach((el) => el.addEventListener("input", recalc));
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("webhookPreview").textContent);
+        document.getElementById("copyJsonBtn").textContent = "Copied JSON ✓";
+        setTimeout(() => (document.getElementById("copyJsonBtn").textContent = "Copy CRM Webhook JSON"), 1600);
+      } catch {}
+    });
+    recalc();
+  </script>
+</body>
+</html>
