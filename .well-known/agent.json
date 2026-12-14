@@ -1,0 +1,31 @@
+{
+  "agent_card_version": "1.0",
+  "id": "urn:agentic-web:vectorops:agentrfq-hub",
+  "name": "AgentRFQ — Open Agentic B2B Procurement & SLA Hub",
+  "description": "Open-web discovery, multi-round Agent-to-Agent (A2A) quote & SLA negotiation, and cryptographically verifiable SHA-256 JSON-LD procurement contracts.",
+  "provider": {
+    "organization": "VectorOps Studio",
+    "contact": "vectorops.dev@gmail.com"
+  },
+  "protocols": [
+    "open-agentic-web/1.0",
+    "json-rpc/2.0",
+    "json-ld/1.1"
+  ],
+  "capabilities": {
+    "agent_discovery": true,
+    "multi_round_negotiation": true,
+    "compliance_filtering": ["SOC2", "HIPAA", "ISO27001", "PCIDSS"],
+    "cryptographic_contracts": "SHA-256"
+  },
+  "endpoints": {
+    "discover_agents": "/api/agents",
+    "negotiate_rfq": "/api/negotiate",
+    "verify_contract": "/api/verify-contract",
+    "human_console": "/"
+  },
+  "authentication": {
+    "type": "none",
+    "public_open_web": true
+  }
+}
