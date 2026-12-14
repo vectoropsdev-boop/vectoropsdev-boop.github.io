@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentRFQ — Open Agentic Web B2B Negotiation &amp; Contract Protocol</title>
+  <meta name="description" content="Open Agentic Web node featuring /.well-known/agent.json discovery, multi-round A2A JSON-RPC negotiation, BATNA guardrails, and SHA-256 signed JSON-LD contracts." />
+  <style>
+    :root {
+      --bg: #080c12;
+      --surface: #111824;
+      --border: #243247;
+      --text: #edf2f8;
+      --muted: #93a4bc;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(900px 500px at 85% -10%, rgba(56,189,248,0.12), transparent 60%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      padding: 28px 20px 64px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 99px; font-family: var(--mono); font-size: 0.75rem; background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }
+    h1 { font-size: clamp(1.8rem, 3.8vw, 2.8rem); margin-top: 12px; letter-spacing: -0.025em; }
+    .sub { color: var(--muted); max-width: 720px; margin: 10px 0 26px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .card h2 { font-size: 1.15rem; }
+    label { display: block; font-size: 0.84rem; color: #cbd5e1; font-weight: 600; margin-bottom: 5px; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; background: #0a1019; color: var(--text); border: 1px solid #324460; border-radius: 9px; padding: 9px 11px; font-size: 0.92rem;
+    }
+    .checks { display: flex; flex-wrap: wrap; gap: 10px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; background: #0a1019; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+    .btn { padding: 10px 16px; border-radius: 9px; border: 1px solid transparent; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .btn-primary { background: linear-gradient(135deg, var(--cyan), #0ea5e9); color: #04121d; }
+    .btn-secondary { background: #192334; color: var(--text); border-color: #324460; }
+    .btn-green { background: linear-gradient(135deg, var(--green), #16a34a); color: #04160a; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 7px; font-family: var(--mono); font-size: 0.78rem; font-weight: 700; }
+    .ok { background: rgba(34,197,94,0.16); color: #86efac; }
+    .warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+    .bad { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    pre {
+      background: #060a10; border: 1px solid var(--border); border-radius: 10px; padding: 13px;
+      font-family: var(--mono); font-size: 0.78rem; color: #bae6fd; overflow-x: auto; max-height: 360px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-item { background: #0a1019; border: 1px solid var(--border); border-left: 3px solid var(--cyan); border-radius: 8px; padding: 9px 11px; font-family: var(--mono); font-size: 0.78rem; }
+    .msg-item.award { border-left-color: var(--green); }
+    .msg-item.walk { border-left-color: var(--red); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .kpi { background: #0a1019; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi small { color: var(--muted); font-size: 0.75rem; display: block; }
+    .kpi strong { font-family: var(--mono); font-size: 1.25rem; color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="tag">OPEN AGENTIC WEB • /.well-known/agent.json • JSON-RPC 2.0 • SHA-256 JSON-LD</span>
+    <h1>AgentRFQ — Autonomous Agent-to-Agent B2B Procurement Hub</h1>
+    <p class="sub">
+      An open-web agentic node where Buyer Agents discover certified Vendor Agents via <code>/.well-known/agent.json</code>, negotiate multi-round counter-offers under compliance &amp; BATNA budget constraints, and emit cryptographically verified <strong>SHA-256 JSON-LD contracts</strong>.
+    </p>
+
+    <div class="grid" style="margin-bottom: 20px;">
+      <section class="card">
+        <h2>1. Configure Buyer Agent Constraints</h2>
+        <div>
+          <label for="buyerOrg">Buyer Organization</label>
+          <input id="buyerOrg" type="text" value="Apex FinTech Corp" />
+        </div>
+        <div>
+          <label for="scope">Procurement Scope</label>
+          <input id="scope" type="text" value="Automated RevOps Lead Enrichment & Compliance Pipeline" />
+        </div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label for="budget">Max Budget / BATNA (USD)</label>
+            <input id="budget" type="number" min="500" max="10000" step="100" value="2500" />
+          </div>
+          <div>
+            <label for="days">Max Delivery (Days)</label>
+            <input id="days" type="number" min="1" max="30" value="7" />
+          </div>
+        </div>
+        <div>
+          <label>Required Compliance Certifications</label>
+          <div class="checks">
+            <label><input type="checkbox" value="SOC2" checked /> SOC 2</label>
+            <label><input type="checkbox" value="ISO27001" checked /> ISO 27001</label>
+            <label><input type="checkbox" value="PCIDSS" /> PCI-DSS</label>
+            <label><input type="checkbox" value="HIPAA" /> HIPAA</label>
+          </div>
+        </div>
+        <div>
+          <label for="rounds">Negotiation Rounds</label>
+          <select id="rounds">
+            <option value="2">2 Rounds (Fast)</option>
+            <option value="3" selected>3 Rounds (Standard)</option>
+            <option value="4">4 Rounds (Aggressive)</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="runBtn" class="btn btn-primary" type="button">▶ Run Autonomous A2A Negotiation</button>
+          <button id="batnaBtn" class="btn btn-secondary" type="button">Test BATNA Walk-Away ($1,200)</button>
+        </div>
+        <div id="modeNote" style="font-size: 0.78rem; color: var(--muted);"></div>
+      </section>
+
+      <section class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2>2. Negotiation Outcome &amp; Signed Contract</h2>
+          <span id="statusPill" class="status-pill ok">READY</span>
+        </div>
+        <p id="summaryText" style="font-size: 0.92rem; color: #cbd5e1;">Click Run to watch agents discover, counter-offer, and settle a contract.</p>
+        <div class="kpis" id="kpiBox"></div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="downloadBtn" class="btn btn-green" type="button" disabled>Download Signed JSON-LD Contract</button>
+          <button id="manifestBtn" class="btn btn-secondary" type="button">Inspect /.well-known/agent.json</button>
+        </div>
+        <pre id="contractOut">Signed JSON-LD contract will appear here...</pre>
+      </section>
+    </div>
+
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>3. Live A2A JSON-RPC 2.0 Wire Transcript</h2>
+        <span id="msgCount" class="tag">0 MESSAGES</span>
+      </div>
+      <div id="transcriptList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    </section>
+  </div>
+
+  <script>
+    const VENDORS = [
+      { agent_id: "agent:vectorops-automation", name: "VectorOps Automation Agent", region: "EMEA (Armenia / EU)", certifications: ["SOC2", "ISO27001", "PCIDSS"], base_price_usd: 2600, floor_price_usd: 1850, delivery_days: 5, sla_uptime_pct: 99.95, concession_rate: 0.45 },
+      { agent_id: "agent:nordic-cloud-labs", name: "Nordic Cloud HealthTech Agent", region: "EU (Stockholm)", certifications: ["SOC2", "HIPAA", "ISO27001"], base_price_usd: 3400, floor_price_usd: 2450, delivery_days: 7, sla_uptime_pct: 99.99, concession_rate: 0.35 },
+      { agent_id: "agent:helvetia-finops", name: "Helvetia FinOps Agent", region: "EU (Zurich)", certifications: ["SOC2", "HIPAA", "ISO27001", "PCIDSS"], base_price_usd: 4200, floor_price_usd: 3100, delivery_days: 4, sla_uptime_pct: 99.99, concession_rate: 0.30 }
+    ];
+
+    let lastContract = null;
+
+    function canonicalize(v) {
+      if (v === null || typeof v !== "object") return JSON.stringify(v);
+      if (Array.isArray(v)) return "[" + v.map(canonicalize).join(",") + "]";
+      return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canonicalize(v[k])).join(",") + "}";
+    }
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function localFallbackNegotiate(payload) {
+      const reqComp = payload.required_compliance;
+      const maxBudget = payload.max_budget_usd;
+      const maxDays = payload.max_days;
+      const maxRounds = payload.max_rounds;
+      const transcript = [];
+      let id = 1;
+      const push = (from, to, method, params) => transcript.push({ jsonrpc: "2.0", id: id++, from, to, method, params });
+
+      push(`buyer:${payload.buyer_org}`, "directory:/.well-known/agent.json", "agent.discover", { required_compliance: reqComp, max_days: maxDays });
+      const eligible = VENDORS.filter(v => reqComp.every(c => v.certifications.includes(c)) && v.delivery_days <= maxDays);
+      push("directory:/.well-known/agent.json", `buyer:${payload.buyer_org}`, "agent.discover.result", { eligible_count: eligible.length, eligible_agents: eligible.map(v => v.agent_id) });
+
+      if (!eligible.length) {
+        return { status: "NO_ELIGIBLE_VENDORS", summary: "No vendor agents satisfied compliance + delivery constraints.", transcript, contract: null };
+      }
+
+      const quotes = Object.fromEntries(eligible.map(v => [v.agent_id, v.base_price_usd]));
+      const anchor = Math.floor(maxBudget * 0.85);
+      for (let r = 1; r <= maxRounds; r++) {
+        for (const v of eligible) {
+          const q = quotes[v.agent_id];
+          push(v.agent_id, `buyer:${payload.buyer_org}`, "rfq.offer", { round: r, price_usd: q, delivery_days: v.delivery_days, sla_uptime_pct: v.sla_uptime_pct });
+          if (r < maxRounds && q > anchor) {
+            const target = Math.min(maxBudget, Math.max(anchor, Math.floor(q * 0.88)));
+            push(`buyer:${payload.buyer_org}`, v.agent_id, "rfq.counter_offer", { round: r, target_price_usd: target });
+            const drop = Math.floor((q - v.floor_price_usd) * v.concession_rate);
+            quotes[v.agent_id] = Math.min(q, Math.max(v.floor_price_usd, q - Math.max(50, drop)));
+          }
+        }
+      }
+
+      const scored = eligible.map(v => {
+        const p = quotes[v.agent_id];
+        if (p > maxBudget) return null;
+        const u = Math.min(100, Number((((maxBudget - p) / maxBudget) * 55 + 25 + ((maxDays - v.delivery_days) / maxDays) * 15 + 5 + (v.sla_uptime_pct >= 99.99 ? 5 : 2.5)).toFixed(2)));
+        return { u, v, p };
+      }).filter(Boolean).sort((a, b) => b.u - a.u || a.p - b.p);
+
+      if (!scored.length) {
+        const lowest = Math.min(...Object.values(quotes));
+        push(`buyer:${payload.buyer_org}`, "broadcast:eligible-vendors", "rfq.walkaway_batna", { max_budget_usd: maxBudget, best_vendor_quote_usd: lowest });
+        return { status: "WALKAWAY_BATNA", summary: `Buyer agent enforced BATNA walk-away: lowest vendor floor ($${lowest.toLocaleString()}) exceeded max budget ($${maxBudget.toLocaleString()}).`, transcript, contract: null };
+      }
+
+      const best = scored[0];
+      const terms = {
+        "@context": "https://schema.org",
+        "@type": "DigitalDocument",
+        protocol: "open-agentic-web/1.0",
+        buyerOrganization: payload.buyer_org,
+        vendorAgentId: best.v.agent_id,
+        vendorName: best.v.name,
+        scopeSummary: payload.scope_summary,
+        complianceFrameworks: [...reqComp].sort(),
+        agreedPriceUSD: best.p,
+        deliveryDays: best.v.delivery_days,
+        slaUptimePct: best.v.sla_uptime_pct,
+        utilityScore: best.u,
+        negotiationRounds: maxRounds,
+        issuedAt: new Date().toISOString()
+      };
+      const sha256 = await sha256Hex(canonicalize(terms));
+      const contract = { contractId: `A2A-${sha256.slice(0, 12).toUpperCase()}`, sha256, terms };
+      push(`buyer:${payload.buyer_org}`, best.v.agent_id, "rfq.award_contract", { contractId: contract.contractId, agreed_price_usd: best.p, utility_score: best.u, sha256 });
+      const savings = best.v.base_price_usd - best.p;
+      return {
+        status: "CONTRACT_AWARDED",
+        winner: { name: best.v.name, agreedPriceUSD: best.p, negotiatedSavingsUSD: savings, deliveryDays: best.v.delivery_days, utilityScore: best.u },
+        summary: `Awarded ${contract.contractId} to ${best.v.name} at $${best.p.toLocaleString()} (saved $${savings.toLocaleString()} via ${maxRounds}-round A2A negotiation).`,
+        transcript,
+        contract
+      };
+    }
+
+    async function execute() {
+      const comps = [...document.querySelectorAll('.checks input:checked')].map(el => el.value);
+      const payload = {
+        buyer_org: document.getElementById("buyerOrg").value.trim() || "Buyer Corp",
+        scope_summary: document.getElementById("scope").value.trim() || "B2B Automation",
+        max_budget_usd: Number(document.getElementById("budget").value) || 2500,
+        max_days: Number(document.getElementById("days").value) || 7,
+        required_compliance: comps.length ? comps : ["SOC2"],
+        max_rounds: Number(document.getElementById("rounds").value) || 3
+      };
+
+      let result;
+      try {
+        const resp = await fetch("/api/negotiate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!resp.ok) throw new Error("API unavailable");
+        result = await resp.json();
+        document.getElementById("modeNote").textContent = "Connected to live AgentRFQ Python JSON-RPC backend (/api/negotiate).";
+      } catch {
+        result = await localFallbackNegotiate(payload);
+        document.getElementById("modeNote").textContent = "Running in standalone Open Agentic Web browser mode (Web Crypto SHA-256).";
+      }
+
+      const pill = document.getElementById("statusPill");
+      pill.textContent = result.status;
+      pill.className = "status-pill " + (result.status === "CONTRACT_AWARDED" ? "ok" : result.status === "WALKAWAY_BATNA" ? "warn" : "bad");
+      document.getElementById("summaryText").textContent = result.summary;
+
+      lastContract = result.contract;
+      document.getElementById("downloadBtn").disabled = !lastContract;
+      document.getElementById("contractOut").textContent = lastContract
+        ? JSON.stringify(lastContract, null, 2)
+        : "No contract signed (" + result.status + "). Adjust budget or compliance constraints and retry.";
+
+      document.getElementById("kpiBox").innerHTML = result.winner ? `
+        <div class="kpi"><small>Agreed Price</small><strong>$${result.winner.agreedPriceUSD.toLocaleString()}</strong></div>
+        <div class="kpi"><small>A2A Savings</small><strong style="color:var(--cyan)">$${result.winner.negotiatedSavingsUSD.toLocaleString()}</strong></div>
+        <div class="kpi"><small>Delivery SLA</small><strong>${result.winner.deliveryDays} days</strong></div>
+        <div class="kpi"><small>Utility Score</small><strong>${result.winner.utilityScore}/100</strong></div>
+      ` : "";
+
+      document.getElementById("msgCount").textContent = `${result.transcript.length} JSON-RPC MESSAGES`;
+      document.getElementById("transcriptList").innerHTML = result.transcript.map(m => {
+        const cls = m.method === "rfq.award_contract" ? "msg-item award" : m.method === "rfq.walkaway_batna" ? "msg-item walk" : "msg-item";
+        return `<div class="${cls}"><strong>#${m.id} [${m.method}]</strong> ${m.from} → ${m.to}<br/><span style="color:var(--muted)">${JSON.stringify(m.params)}</span></div>`;
+      }).join("");
+    }
+
+    document.getElementById("runBtn").addEventListener("click", execute);
+    document.getElementById("batnaBtn").addEventListener("click", () => {
+      document.getElementById("budget").value = 1200;
+      execute();
+    });
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      if (!lastContract) return;
+      const blob = new Blob([JSON.stringify(lastContract, null, 2)], { type: "application/ld+json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${lastContract.contractId}.jsonld`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById("manifestBtn").addEventListener("click", async () => {
+      try {
+        const r = await fetch("/.well-known/agent.json");
+        if (r.ok) {
+          document.getElementById("contractOut").textContent = JSON.stringify(await r.json(), null, 2);
+          return;
+        }
+      } catch {}
+      document.getElementById("contractOut").textContent = JSON.stringify({
+        agent_card_version: "1.0",
+        id: "urn:agentic-web:vectorops:agentrfq-hub",
+        protocols: ["open-agentic-web/1.0", "json-rpc/2.0", "json-ld/1.1"],
+        endpoints: { discover_agents: "/api/agents", negotiate_rfq: "/api/negotiate", verify_contract: "/api/verify-contract" }
+      }, null, 2);
+    });
+
+    execute();
+  </script>
+</body>
+</html>
